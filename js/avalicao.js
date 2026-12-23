@@ -60,6 +60,10 @@
   const status = raiz.querySelector(".avaliacao-status");
   const graficos = raiz.querySelector(".avaliacao-graficos");
   const botoesPeriodo = raiz.querySelectorAll(".avaliacao-periodo");
+  const modalResumo = raiz.querySelector(".avaliacao-modal");
+  const botaoAbrirResumo = raiz.querySelector(".avaliacao-abrir-resumo");
+  const botaoFecharResumo = raiz.querySelector(".avaliacao-fechar-resumo");
+  const campoMes = raiz.querySelector(".avaliacao-mes");
   const botoesNotaAgenda = raiz.querySelectorAll(".agenda-nota");
   const campoSugestao = raiz.querySelector("#agenda-sugestao");
   const botaoSalvarFeedback = raiz.querySelector(".agenda-salvar-feedback");
@@ -233,8 +237,9 @@
     const datas = [];
 
     if (periodoAtual === "mes") {
-      const ano = hoje.getFullYear();
-      const mes = hoje.getMonth();
+      const [anoSelecionado, mesSelecionado] = (campoMes.value || "").split("-").map(Number);
+      const ano = anoSelecionado || hoje.getFullYear();
+      const mes = mesSelecionado ? mesSelecionado - 1 : hoje.getMonth();
       const ultimoDia = new Date(ano, mes + 1, 0).getDate();
 
       for (let dia = 1; dia <= ultimoDia; dia += 1) {
@@ -443,6 +448,35 @@ Sugestão: ${item.sugestao || "sem sugestão"}`;
     link.click();
     URL.revokeObjectURL(link.href);
     statusFeedback.textContent = "✓ Feedback exportado em arquivo de texto.";
+  });
+
+  function abrirResumo() {
+    desenharResumo();
+    modalResumo.hidden = false;
+    botaoFecharResumo.focus();
+  }
+
+  function fecharResumo() {
+    modalResumo.hidden = true;
+    botaoAbrirResumo.focus();
+  }
+
+  botaoAbrirResumo.addEventListener("click", abrirResumo);
+  botaoFecharResumo.addEventListener("click", fecharResumo);
+  modalResumo.addEventListener("click", (evento) => {
+    if (evento.target === modalResumo) fecharResumo();
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && !modalResumo.hidden) fecharResumo();
+  });
+
+  campoMes.value = hojeISO().slice(0, 7);
+  campoMes.addEventListener("change", () => {
+    periodoAtual = "mes";
+    botoesPeriodo.forEach((item) => {
+      item.setAttribute("aria-pressed", String(item.dataset.periodo === "mes"));
+    });
+    desenharResumo();
   });
 
   desenharFontes();

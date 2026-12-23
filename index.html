@@ -227,16 +227,28 @@
 
   <p class="avaliacao-status" aria-live="polite"></p>
 
-  <div class="avaliacao-resumo">
+  <button type="button" class="avaliacao-abrir-resumo">Ver resumo</button>
+
+<div class="avaliacao-modal" hidden>
+  <div class="avaliacao-resumo" role="dialog" aria-modal="true" aria-labelledby="avaliacao-resumo-titulo">
+    <button type="button" class="avaliacao-fechar-resumo" aria-label="Fechar resumo">×</button>
+
     <div class="avaliacao-resumo-topo">
-      <p class="avaliacao-pergunta">Resumo</p>
+      <p class="avaliacao-pergunta" id="avaliacao-resumo-titulo">Resumo</p>
+
       <div class="avaliacao-periodos" role="group" aria-label="Período do resumo">
         <button type="button" class="avaliacao-periodo" data-periodo="semana" aria-pressed="true">Semana</button>
         <button type="button" class="avaliacao-periodo" data-periodo="mes" aria-pressed="false">Mês</button>
+
+        <label class="avaliacao-mes-rotulo" for="avaliacao-mes"> Mês do relatório</label>
+        <input class="avaliacao-mes" id="avaliacao-mes" type="month">
       </div>
     </div>
+
     <div class="avaliacao-graficos"></div>
   </div>
+</div>
+
 
   <div class="agenda-feedback">
     <p class="avaliacao-pergunta">Como a agenda está funcionando para você?</p>
