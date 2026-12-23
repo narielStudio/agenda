@@ -1234,8 +1234,9 @@ padding-right: 70px;
 .avaliacao-ritmo .agenda-exportar-feedback {
   background: transparent;
   color: #176b73;
-  width: 150px;
-  
+  width: 160px;
+  font-size: 13px;
+
 }
 
 .avaliacao-ritmo .agenda-feedback-status {
