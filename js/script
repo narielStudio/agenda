@@ -1,0 +1,65 @@
+document.addEventListener("DOMContentLoaded", () => {
+    const blocosNota = document.querySelectorAll(".post1, .post2, .post3, .post4, [data-nota]");
+
+    function exportarDocumento(nomeNota, texto) {
+        const nomeLimpo = String(nomeNota || "nota").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const blob = new Blob(["\uFEFF", texto], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `${nomeLimpo}.txt`;
+        document.body.appendChild(link);
+        link.click();
+
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    blocosNota.forEach((bloco, indice) => {
+        const elementoComNota = bloco.matches("[data-nota]") ? bloco : bloco.querySelector("[data-nota]");
+        const identificadorNota = elementoComNota?.dataset.nota || `nota${indice + 1}`;
+        const chaveStorage = `nota_${identificadorNota}`;
+
+        const textarea = bloco.querySelector(".campo-nota");
+        const botoes = bloco.querySelectorAll(".btnnotapai .btnnota");
+        const btnSalvar = botoes[0];
+        const btnLimpar = botoes[1];
+        const areaMensagem = bloco.querySelector(".mensagem-salva");
+
+        if (!textarea || !btnSalvar) return;
+
+        // Mantém a nota salva visível direto no textarea
+        const notaGuardada = localStorage.getItem(chaveStorage);
+        if (notaGuardada) {
+            textarea.value = notaGuardada;
+        }
+        if (areaMensagem) {
+            areaMensagem.textContent = "";
+        }
+
+        btnSalvar.addEventListener("click", () => {
+            const texto = textarea.value.trim();
+            if (!texto) {
+                if (areaMensagem) areaMensagem.textContent = "Escreva algo antes de salvar.";
+                return;
+            }
+
+            localStorage.setItem(chaveStorage, texto);
+            textarea.value = texto;
+            if (areaMensagem) areaMensagem.textContent = "";
+
+            // Exporta um arquivo .txt individual apenas da nota salva
+            exportarDocumento(identificadorNota, texto);
+        });
+
+        if (btnLimpar) {
+            btnLimpar.addEventListener("click", () => {
+                textarea.value = "";
+                localStorage.removeItem(chaveStorage);
+                if (areaMensagem) areaMensagem.textContent = "";
+                textarea.focus();
+            });
+        }
+    });
+});

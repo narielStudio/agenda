@@ -1,0 +1,19 @@
+{
+    "notas": {
+        "nota1": { "arquivoTxT": "nota1.txt" },
+        "nota2": { "arquivoTxt": "nota2.txt" },
+        "nota3": { "arquivoTxt": "nota3.txt" },
+        "nota4": { "arquivoTxt": "nota4.txt" }
+    },
+    "cores": {
+        "urgente": "#F4A6A6", 
+        "importanteBom": "#A8D8B9",
+        "importante": "#F7D774", 
+        "adiavel": "#B9CDE8"
+    },
+    "compromissos": [
+        {
+            "id": "compromisso-1."
+        }
+    ]
+}

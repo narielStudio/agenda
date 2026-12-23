@@ -1,0 +1,450 @@
+/* Avaliação de ritmo
+   Salva no navegador, por data. Fontes criadas pela pessoa entram na lista. */
+
+(function () {
+  const raiz = document.querySelector(".avaliacao-ritmo");
+  if (!raiz) return;
+
+  const CHAVE_REGISTROS = "agendaNeurodivergenteAvaliacoes";
+  const CHAVE_FONTES = "agendaNeurodivergenteFontesRegulacao";
+  const CHAVE_FEEDBACK = "agendaNeurodivergenteFeedback";
+
+  const fontesPadrao = [
+    "Fone",
+    "Óculos escuros",
+    "Meditação",
+    "Banho",
+    "Série",
+    "Música",
+    "Respiração",
+    "Arte",
+    "Passear",
+    "Abraço",
+    "Dormir",
+    "Medicação"
+  ];
+
+  const rotulos = {
+    dia: {
+      titulo: "Como foi o dia",
+      opcoes: {
+        feliz: "Feliz",
+        leve: "Leve",
+        cansado: "Cansado",
+        exausto: "Exausto"
+      }
+    },
+    sobrecarga: {
+      titulo: "Sobrecarga",
+      opcoes: {
+        nenhuma: "Nenhuma",
+        pouca: "Pouca",
+        muita: "Muita",
+        transbordou: "Transbordou"
+      }
+    },
+    ritmo: {
+      titulo: "Ritmo",
+      opcoes: {
+        lento: "Lento",
+        equilibrado: "Equilibrado",
+        acelerado: "Acelerado",
+        travado: "Travado"
+      }
+    }
+  };
+
+  const caixaFontes = raiz.querySelector(".avaliacao-fontes");
+  const campoNovaFonte = raiz.querySelector("#avaliacao-nova-fonte");
+  const botaoAdicionarFonte = raiz.querySelector(".avaliacao-adicionar-fonte");
+  const status = raiz.querySelector(".avaliacao-status");
+  const graficos = raiz.querySelector(".avaliacao-graficos");
+  const botoesPeriodo = raiz.querySelectorAll(".avaliacao-periodo");
+  const botoesNotaAgenda = raiz.querySelectorAll(".agenda-nota");
+  const campoSugestao = raiz.querySelector("#agenda-sugestao");
+  const botaoSalvarFeedback = raiz.querySelector(".agenda-salvar-feedback");
+  const botaoExportarFeedback = raiz.querySelector(".agenda-exportar-feedback");
+  const statusFeedback = raiz.querySelector(".agenda-feedback-status");
+
+  let periodoAtual = "semana";
+  let notaAgendaAtual = 0;
+
+  function hojeISO() {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
+    const dia = String(agora.getDate()).padStart(2, "0");
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  function lerJSON(chave, padrao) {
+    try {
+      const valor = localStorage.getItem(chave);
+      return valor ? JSON.parse(valor) : padrao;
+    } catch (erro) {
+      return padrao;
+    }
+  }
+
+  function salvarJSON(chave, valor) {
+    localStorage.setItem(chave, JSON.stringify(valor));
+  }
+
+  function normalizar(texto) {
+    return texto
+      .trim()
+      .toLocaleLowerCase("pt-BR")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function fontesPersonalizadas() {
+    const fontes = lerJSON(CHAVE_FONTES, []);
+    return Array.isArray(fontes) ? fontes.filter(Boolean) : [];
+  }
+
+  function todasAsFontes() {
+    const vistas = new Set();
+    return [...fontesPadrao, ...fontesPersonalizadas()].filter((fonte) => {
+      const chave = normalizar(fonte);
+      if (vistas.has(chave)) return false;
+      vistas.add(chave);
+      return true;
+    });
+  }
+
+  function registros() {
+    const dados = lerJSON(CHAVE_REGISTROS, {});
+    return dados && typeof dados === "object" && !Array.isArray(dados) ? dados : {};
+  }
+
+  function registroDeHoje() {
+    const dados = registros();
+    const registro = dados[hojeISO()] || {};
+    return {
+      dia: registro.dia || "",
+      sobrecarga: registro.sobrecarga || "",
+      ritmo: registro.ritmo || "",
+      fontes: Array.isArray(registro.fontes) ? registro.fontes : []
+    };
+  }
+
+  function salvarRegistro(registro) {
+    const dados = registros();
+    dados[hojeISO()] = registro;
+    salvarJSON(CHAVE_REGISTROS, dados);
+    status.textContent = "Avaliação de hoje salva.";
+    desenharResumo();
+  }
+
+  function marcarBotoes() {
+    const registro = registroDeHoje();
+
+    raiz.querySelectorAll("[data-grupo]").forEach((grupo) => {
+      const nomeGrupo = grupo.dataset.grupo;
+      grupo.querySelectorAll(".avaliacao-opcao").forEach((botao) => {
+        const selecionado = registro[nomeGrupo] === botao.dataset.valor;
+        botao.setAttribute("aria-pressed", String(selecionado));
+      });
+    });
+
+    caixaFontes.querySelectorAll(".avaliacao-opcao").forEach((botao) => {
+      const selecionado = registro.fontes.some(
+        (fonte) => normalizar(fonte) === normalizar(botao.dataset.valor)
+      );
+      botao.setAttribute("aria-pressed", String(selecionado));
+    });
+  }
+
+  function desenharFontes() {
+    caixaFontes.innerHTML = "";
+
+    todasAsFontes().forEach((fonte) => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "avaliacao-opcao";
+      botao.dataset.valor = fonte;
+      botao.textContent = fonte;
+      botao.setAttribute("aria-pressed", "false");
+
+      botao.addEventListener("click", () => {
+        const registro = registroDeHoje();
+        const jaEstava = registro.fontes.some(
+          (item) => normalizar(item) === normalizar(fonte)
+        );
+
+        registro.fontes = jaEstava
+          ? registro.fontes.filter((item) => normalizar(item) !== normalizar(fonte))
+          : [...registro.fontes, fonte];
+
+        salvarRegistro(registro);
+        marcarBotoes();
+      });
+
+      caixaFontes.appendChild(botao);
+    });
+
+    marcarBotoes();
+  }
+
+  function adicionarFonte() {
+    const nome = campoNovaFonte.value.trim().replace(/\s+/g, " ");
+    if (!nome) {
+      status.textContent = "Escreva o nome da sua fonte primeiro.";
+      campoNovaFonte.focus();
+      return;
+    }
+
+    const existente = todasAsFontes().find(
+      (fonte) => normalizar(fonte) === normalizar(nome)
+    );
+    const fonteFinal = existente || nome;
+
+    if (!existente) {
+      salvarJSON(CHAVE_FONTES, [...fontesPersonalizadas(), nome]);
+    }
+
+    const registro = registroDeHoje();
+    if (!registro.fontes.some((fonte) => normalizar(fonte) === normalizar(fonteFinal))) {
+      registro.fontes = [...registro.fontes, fonteFinal];
+    }
+
+    campoNovaFonte.value = "";
+    salvarRegistro(registro);
+    desenharFontes();
+
+    const botaoNovo = [...caixaFontes.querySelectorAll(".avaliacao-opcao")].find(
+      (botao) => normalizar(botao.dataset.valor) === normalizar(fonteFinal)
+    );
+    if (botaoNovo) {
+      botaoNovo.classList.add("fonte-recem-adicionada");
+      botaoNovo.focus();
+      setTimeout(() => botaoNovo.classList.remove("fonte-recem-adicionada"), 2500);
+    }
+
+    status.textContent = existente
+      ? `✓ ${fonteFinal} marcada para hoje.`
+      : `✓ ${fonteFinal} adicionada à sua lista e marcada para hoje.`;
+  }
+
+  function datasDoPeriodo() {
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const datas = [];
+
+    if (periodoAtual === "mes") {
+      const ano = hoje.getFullYear();
+      const mes = hoje.getMonth();
+      const ultimoDia = new Date(ano, mes + 1, 0).getDate();
+
+      for (let dia = 1; dia <= ultimoDia; dia += 1) {
+        datas.push(new Date(ano, mes, dia));
+      }
+    } else {
+      const diaSemana = hoje.getDay();
+      const diferencaParaSegunda = diaSemana === 0 ? -6 : 1 - diaSemana;
+      const segunda = new Date(hoje);
+      segunda.setDate(hoje.getDate() + diferencaParaSegunda);
+
+      for (let i = 0; i < 7; i += 1) {
+        const data = new Date(segunda);
+        data.setDate(segunda.getDate() + i);
+        datas.push(data);
+      }
+    }
+
+    return datas.map((data) => {
+      const ano = data.getFullYear();
+      const mes = String(data.getMonth() + 1).padStart(2, "0");
+      const dia = String(data.getDate()).padStart(2, "0");
+      return `${ano}-${mes}-${dia}`;
+    });
+  }
+
+  function criarGrafico(titulo, contagens, total) {
+    const secao = document.createElement("section");
+    secao.className = "avaliacao-grafico";
+
+    const cabecalho = document.createElement("h5");
+    cabecalho.textContent = titulo;
+    secao.appendChild(cabecalho);
+
+    Object.entries(contagens).forEach(([rotulo, quantidade]) => {
+      const porcentagem = total ? Math.round((quantidade / total) * 100) : 0;
+
+      const linha = document.createElement("div");
+      linha.className = "avaliacao-barra-linha";
+
+      const nome = document.createElement("span");
+      nome.textContent = rotulo;
+
+      const fundo = document.createElement("div");
+      fundo.className = "avaliacao-barra-fundo";
+
+      const barra = document.createElement("div");
+      barra.className = "avaliacao-barra";
+      barra.style.width = `${porcentagem}%`;
+      fundo.appendChild(barra);
+
+      const valor = document.createElement("span");
+      valor.className = "avaliacao-barra-valor";
+      valor.textContent = `${porcentagem}%`;
+
+      linha.append(nome, fundo, valor);
+      secao.appendChild(linha);
+    });
+
+    return secao;
+  }
+
+  function desenharResumo() {
+    const dados = registros();
+    const lista = datasDoPeriodo()
+      .map((data) => dados[data])
+      .filter(Boolean);
+
+    graficos.innerHTML = "";
+
+    if (!lista.length) {
+      const aviso = document.createElement("p");
+      aviso.className = "avaliacao-sem-registro";
+      aviso.textContent = "Ainda não há avaliação registrada neste período.";
+      graficos.appendChild(aviso);
+      return;
+    }
+
+    Object.entries(rotulos).forEach(([grupo, definicao]) => {
+      const respostas = lista.filter((registro) => registro[grupo]);
+      if (!respostas.length) return;
+
+      const contagens = {};
+      Object.entries(definicao.opcoes).forEach(([valor, rotulo]) => {
+        contagens[rotulo] = respostas.filter(
+          (registro) => registro[grupo] === valor
+        ).length;
+      });
+
+      graficos.appendChild(criarGrafico(definicao.titulo, contagens, respostas.length));
+    });
+
+    const contagensFontes = {};
+    todasAsFontes().forEach((fonte) => {
+      contagensFontes[fonte] = lista.filter((registro) =>
+        Array.isArray(registro.fontes) &&
+        registro.fontes.some((item) => normalizar(item) === normalizar(fonte))
+      ).length;
+    });
+
+    const fontesUsadas = Object.fromEntries(
+      Object.entries(contagensFontes).filter(([, quantidade]) => quantidade > 0)
+    );
+
+    if (Object.keys(fontesUsadas).length) {
+      graficos.appendChild(
+        criarGrafico("Fontes de regulação", fontesUsadas, lista.length)
+      );
+    }
+  }
+
+  raiz.querySelectorAll("[data-grupo]").forEach((grupo) => {
+    const nomeGrupo = grupo.dataset.grupo;
+
+    grupo.querySelectorAll(".avaliacao-opcao").forEach((botao) => {
+      botao.addEventListener("click", () => {
+        const registro = registroDeHoje();
+        registro[nomeGrupo] =
+          registro[nomeGrupo] === botao.dataset.valor ? "" : botao.dataset.valor;
+        salvarRegistro(registro);
+        marcarBotoes();
+      });
+    });
+  });
+
+  botaoAdicionarFonte.addEventListener("click", adicionarFonte);
+  campoNovaFonte.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter") {
+      evento.preventDefault();
+      adicionarFonte();
+    }
+  });
+
+  botoesPeriodo.forEach((botao) => {
+    botao.addEventListener("click", () => {
+      periodoAtual = botao.dataset.periodo;
+      botoesPeriodo.forEach((item) => {
+        item.setAttribute("aria-pressed", String(item === botao));
+      });
+      desenharResumo();
+    });
+  });
+
+  function feedbacksSalvos() {
+    const lista = lerJSON(CHAVE_FEEDBACK, []);
+    return Array.isArray(lista) ? lista : [];
+  }
+
+  function marcarNotaAgenda() {
+    botoesNotaAgenda.forEach((botao) => {
+      botao.setAttribute(
+        "aria-pressed",
+        String(Number(botao.dataset.nota) === notaAgendaAtual)
+      );
+    });
+  }
+
+  botoesNotaAgenda.forEach((botao) => {
+    botao.addEventListener("click", () => {
+      notaAgendaAtual = Number(botao.dataset.nota);
+      marcarNotaAgenda();
+      statusFeedback.textContent = `Nota ${notaAgendaAtual} selecionada.`;
+    });
+  });
+
+  botaoSalvarFeedback.addEventListener("click", () => {
+    const sugestao = campoSugestao.value.trim();
+
+    if (!notaAgendaAtual && !sugestao) {
+      statusFeedback.textContent = "Escolha uma nota ou escreva uma sugestão primeiro.";
+      return;
+    }
+
+    const lista = feedbacksSalvos();
+    lista.push({
+      data: new Date().toISOString(),
+      nota: notaAgendaAtual || null,
+      sugestao
+    });
+    salvarJSON(CHAVE_FEEDBACK, lista);
+
+    campoSugestao.value = "";
+    notaAgendaAtual = 0;
+    marcarNotaAgenda();
+    statusFeedback.textContent = "✓ Avaliação da agenda salva. Obrigada pelo feedback!";
+  });
+
+  botaoExportarFeedback.addEventListener("click", () => {
+    const lista = feedbacksSalvos();
+    if (!lista.length) {
+      statusFeedback.textContent = "Ainda não há feedback salvo para exportar.";
+      return;
+    }
+
+    const texto = lista.map((item) => {
+      const data = new Date(item.data).toLocaleString("pt-BR");
+      return `Data: ${data}
+Nota: ${item.nota || "sem nota"}
+Sugestão: ${item.sugestao || "sem sugestão"}`;
+    }).join("\n\n---\n\n");
+
+    const arquivo = new Blob([texto], { type: "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(arquivo);
+    link.download = "feedback-agenda-neurodivergente.txt";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    statusFeedback.textContent = "✓ Feedback exportado em arquivo de texto.";
+  });
+
+  desenharFontes();
+  desenharResumo();
+})();

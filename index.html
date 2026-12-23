@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta name="viewport" content="width=device-width, initial=scale=1">
+        <link rel="stylesheet" href="./css/style.css">
+        <link rel="stylesheet" href="./css/calen.css">
+        <link rel="favicon icon" href="img/favicon.png" type="image/png">
+    </head>
+
+<body>
+    <header>
+        <img src="./img/cogumelo.png"> 
+        <p class="titulo">Agenda Neurodivergente</p>
+        <div>
+            <p>Funções</p> 
+        </div>
+    </header>
+
+    <main>
+        <div class="col1">
+            <h4 class="nota1">Notas</h4>
+
+                <div class="post1" data-nota="nota1" id="area-nota">
+                    <textarea class="campo-nota"></textarea>
+
+                   <div class="btnnotapai">
+                    <button type="button" class="btnnota" data-acao="salvar" title="salvar">&#9989;</button>
+                    <button type="button" class="btnnota" data-acao="limpar" title="limpar">&#128260;</button>
+                </div>
+                    <div class="mensagem-salva"></div>
+                </div>
+
+                <div class="post2" data-nota="nota2">
+                    <textarea class="campo-nota"></textarea>
+
+                    <div class="btnnotapai">
+                    <button type="button" class="btnnota"  data-acao="salvar" title="salvar">&#9989;</button>
+                    <button type="button" class="btnnota"  data-acao="limpar" title="limpar">&#128260;</button>
+                </div>
+                    <div class="mensagem-salva"></div>
+                </div>
+
+                <div class="post3" data-nota="nota3">
+                    <textarea class="campo-nota"></textarea>
+
+                     <div class="btnnotapai">
+                    <button type="button" class="btnnota"  data-acao="salvar" title="salvar">&#9989;</button>
+                    <button type="button" class="btnnota"  data-acao="limpar" title="limpar">&#128260;</button>
+                </div>
+                <div class="mensagem-salva"></div>
+                </div>
+
+                <div class="post4">
+                    <textarea class="campo-nota" data-nota="nota4"></textarea>
+
+                    <div class="btnnotapai">
+                    <button type="button" class="btnnota" data-acao="salvar" title="salvar">&#9989;</button>
+                    <button type="button" class="btnnota"  data-acao="limpar" title="limpar">&#128260;</button>
+                </div>
+                    <div class="mensagem-salva"></div>
+                </div>
+
+                 <div class="postum" data-nota="nota5" id="area-nota">
+                    <textarea class="campo-nota"></textarea>
+
+                   <div class="btnnotapai">
+                    <button type="button" class="btnnota" data-acao="salvar" title="salvar">&#9989;</button>
+                    <button type="button" class="btnnota" data-acao="limpar" title="limpar">&#128260;</button>
+                </div>
+                    <div class="mensagem-salva"></div>
+                </div>
+
+                <div class="post2" data-nota="nota6">
+                    <textarea class="campo-nota"></textarea>
+
+                    <div class="btnnotapai">
+                    <button type="button" class="btnnota"  data-acao="salvar" title="salvar">&#9989;</button>
+                    <button type="button" class="btnnota"  data-acao="limpar" title="limpar">&#128260;</button>
+                </div>
+                    <div class="mensagem-salva"></div>
+                </div>
+
+                <div class="post3" data-nota="nota7">
+                    <textarea class="campo-nota"></textarea>
+
+                <div class="btnnotapai">
+                    <button type="button" class="btnnota"  data-acao="salvar" title="salvar">&#9989;</button>
+                    <button type="button" class="btnnota"  data-acao="limpar" title="limpar">&#128260;</button>
+                </div>
+                <div class="mensagem-salva"></div>
+                </div>
+        </div>
+
+     
+
+
+        <div class="col2">
+            <h3 class="calen2">Calendário</h3>
+
+            <div class="calendario">
+                <div class="calendario-topo">
+                    <button type="button" id="semana-anterior" aria-label="Semana Anterior" class="inline"><</button>
+                    <h3 class="mes-ano" id="titulo-semana" class="inline">21 a 27 de dezembro de 2026</h3>
+                    <button type="button" id="semana-seguinte" aria-label="Próxima semana" class="inline">></button>
+                    <button type="button" id="voltar-hoje" class="inline">Hoje</button>
+                </div>
+
+                <div class="semana" id="semana"></div>
+            </div>
+        </div>
+
+        <dialog id="painel-dia">
+            <h3 id="painel-dia-titulo"></h3>
+                    <div id="painel-dia-lista"></div>
+            
+        </dialog>
+
+
+        <div class="col3">
+        <div>
+            <h4 class="check3">Check-List</h4>
+            <ul>
+                <li><textarea placeholder="o que fazer?"></textarea>
+                    <input type="checkbox"> 
+                </li>
+
+                <li><textarea placeholder="o que fazer?"></textarea>
+                    <input type="checkbox"> 
+                </li>
+
+                <li><textarea placeholder="o que fazer?"></textarea>
+                    <input type="checkbox"> 
+                </li>
+
+                <li><textarea placeholder="o que fazer?"></textarea>
+                    <input type="checkbox"> 
+                </li>
+
+                <li><textarea placeholder="o que fazer?"></textarea>
+                    <input type="checkbox"> 
+                </li>
+
+                <li><textarea placeholder="o que fazer?"></textarea>
+                    <input type="checkbox"> 
+                </li>
+
+                <li><textarea placeholder="o que fazer?"></textarea>
+                    <input type="checkbox"> 
+                </li>
+            </ul>
+
+                <div class="btncheckpai">
+                    <button type="button" class="btncheck" title="Limpar concluídos" aria-label="Limpar concluídos do checklist"> &#128260;</button>
+                </div>
+        </div>  
+            <section class="frases-regulacao">
+            <h4> Frase do Dia</h4>
+            <p id="frase-regulacao"></p>
+            <button type="button" id="btn-outra-frase">Outra frase</button>
+        </section>
+
+        </div>
+    </main>
+
+        <section>   
+          <div class="seccaderno">
+            <h4 class="title">Caderno Infinito</h4>
+            <div class="caderno">
+                <textarea class="diario"></textarea>
+
+                <div class="btndiariopai">
+                    <button id="enviar" class="btndiario">Salvar</button>
+                    <button id="enviar" class="btndiario">Limpar</button>
+                </div>
+            </div>
+        </div>
+
+        </section>
+
+        <section class="secfinal">
+         <div class="sech">
+            <h4 class="tabava avah">Avaliação de ritmo</h4>
+
+                   
+               <div class="avaliacao avaliacao-ritmo">
+  <div class="avaliacao-grupo" data-grupo="dia">
+    <p class="avaliacao-pergunta">Como foi o dia?</p>
+    <div class="avaliacao-opcoes">
+      <button type="button" class="avaliacao-opcao" data-valor="feliz" aria-pressed="false">😊 Feliz</button>
+      <button type="button" class="avaliacao-opcao" data-valor="leve" aria-pressed="false">🌿 Leve</button>
+      <button type="button" class="avaliacao-opcao" data-valor="cansado" aria-pressed="false">😮‍💨 Cansado</button>
+      <button type="button" class="avaliacao-opcao" data-valor="exausto" aria-pressed="false">🫠 Exausto</button>
+    </div>
+  </div>
+
+  <div class="avaliacao-grupo" data-grupo="sobrecarga">
+    <p class="avaliacao-pergunta">Como ficou a sobrecarga?</p>
+    <div class="avaliacao-opcoes">
+      <button type="button" class="avaliacao-opcao" data-valor="nenhuma" aria-pressed="false">Nenhuma</button>
+      <button type="button" class="avaliacao-opcao" data-valor="pouca" aria-pressed="false">Pouca</button>
+      <button type="button" class="avaliacao-opcao" data-valor="muita" aria-pressed="false">Muita</button>
+      <button type="button" class="avaliacao-opcao" data-valor="transbordou" aria-pressed="false">Transbordou</button>
+    </div>
+  </div>
+
+  <div class="avaliacao-grupo" data-grupo="ritmo">
+    <p class="avaliacao-pergunta">Como foi seu ritmo?</p>
+    <div class="avaliacao-opcoes">
+      <button type="button" class="avaliacao-opcao" data-valor="lento" aria-pressed="false">Lento</button>
+      <button type="button" class="avaliacao-opcao" data-valor="equilibrado" aria-pressed="false">Equilibrado</button>
+      <button type="button" class="avaliacao-opcao" data-valor="acelerado" aria-pressed="false">Acelerado</button>
+      <button type="button" class="avaliacao-opcao" data-valor="travado" aria-pressed="false">Travado</button>
+    </div>
+  </div>
+
+  <div class="avaliacao-grupo">
+    <p class="avaliacao-pergunta">O que te ajudou a regular hoje?</p>
+    <div class="avaliacao-opcoes avaliacao-fontes"></div>
+
+    <div class="avaliacao-outra-fonte">
+      <label for="avaliacao-nova-fonte">Outra fonte</label>
+      <input id="avaliacao-nova-fonte" type="text" maxlength="40" placeholder="Escreva a sua fonte">
+      <button type="button" class="avaliacao-adicionar-fonte">Adicionar</button>
+    </div>
+  </div>
+
+  <p class="avaliacao-status" aria-live="polite"></p>
+
+  <div class="avaliacao-resumo">
+    <div class="avaliacao-resumo-topo">
+      <p class="avaliacao-pergunta">Resumo</p>
+      <div class="avaliacao-periodos" role="group" aria-label="Período do resumo">
+        <button type="button" class="avaliacao-periodo" data-periodo="semana" aria-pressed="true">Semana</button>
+        <button type="button" class="avaliacao-periodo" data-periodo="mes" aria-pressed="false">Mês</button>
+      </div>
+    </div>
+    <div class="avaliacao-graficos"></div>
+  </div>
+
+  <div class="agenda-feedback">
+    <p class="avaliacao-pergunta">Como a agenda está funcionando para você?</p>
+    <div class="agenda-notas" role="group" aria-label="Avaliação da agenda de 1 a 5">
+      <button type="button" class="agenda-nota" data-nota="1" aria-pressed="false">1</button>
+      <button type="button" class="agenda-nota" data-nota="2" aria-pressed="false">2</button>
+      <button type="button" class="agenda-nota" data-nota="3" aria-pressed="false">3</button>
+      <button type="button" class="agenda-nota" data-nota="4" aria-pressed="false">4</button>
+      <button type="button" class="agenda-nota" data-nota="5" aria-pressed="false">5</button>
+    </div>
+
+    <label class="agenda-sugestao-rotulo" for="agenda-sugestao">Sugestões para melhorar a agenda</label>
+    <textarea id="agenda-sugestao" rows="4" placeholder="O que funcionou? O que atrapalhou? O que você queria que tivesse?"></textarea>
+
+    <div class="agenda-feedback-acoes">
+      <button type="button" class="agenda-salvar-feedback">Salvar avaliação</button>
+      <button type="button" class="agenda-exportar-feedback">Exportar feedback</button>
+    </div>
+    <p class="agenda-feedback-status" aria-live="polite"></p>
+  </div>
+</div>
+         </div>
+         
+            </div>
+        </div>
+
+        <div class="seccores" aria-labelledby="titulo-tabela-cores">
+            <h4 id="titulo-tabela-cores" class="tabcores">Tabela de Cores</h4>
+            <div class="lista-cores"></div>
+            <p class="cores-status" aria-live="polite"></p>
+            <p class="corfrase">Selecione as cores que mais faz </p><p class="corfrase2">sentido pra você!</p>
+        </div>
+        
+    </section>
+
+    <footer>
+        <img src="./img/logoOriginal.png" alt="Logotipo Studio Nariel"><p> &copy; 2026 Criado e Desenvolvido por Nariel</p>
+    </footer>
+
+    <script src="js/script"></script>
+    <script src="./js/script2.js"></script>
+    <script src="./js/frases-regulacao.js"></script>
+    <script src="./js/checklist.js"></script>
+    <script src="./js/diario.js"></script>
+    <script src="./js/cores.js"></script>
+    <script src="./js/avalicao.js"></script>
+</body>
+</html>
