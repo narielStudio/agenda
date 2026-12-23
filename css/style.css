@@ -1234,6 +1234,7 @@ padding-right: 70px;
 .avaliacao-ritmo .agenda-exportar-feedback {
   background: transparent;
   color: #176b73;
+  width: 150px;
 }
 
 .avaliacao-ritmo .agenda-feedback-status {
@@ -1472,7 +1473,7 @@ padding-right: 70px;
         margin-top: 1050px;
     background-color:#F5DEB3 ;
     height: 550px;
-    margin-top: 1300px;
+    margin-top: 1330px;
     
 }
 }
