@@ -590,6 +590,7 @@ input {
     width: 100%;
     min-width: 0;
     white-space: normal;
+    height: 30px;
   
 }
 .seccores .cores-restaurar {
