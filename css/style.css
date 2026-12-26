@@ -20,6 +20,11 @@ header img {
     margin-left: 10px;
 }
 
+header a {
+  text-decoration: none;
+  color: black;
+  
+}
 .titulo {
     font-family:monospace;
     font-size: 16px;
@@ -1345,9 +1350,13 @@ padding-right: 70px;
       
     }
     header {
-        gap: 10%;
+        gap: 16%;
         max-width: 100%;
         padding: 8px;
+    }
+
+    header p {
+      font-family:  "Great Vibes", cursive;
     }
     .titulo {
         text-align: center;
@@ -1494,7 +1503,7 @@ padding-right: 70px;
         display: block;
         margin-top: 1050px;
     background-color:#F5DEB3 ;
-    height: 550px;
+    height: 640px;
     margin-top: 1330px;
     
 }
