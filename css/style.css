@@ -174,8 +174,8 @@ main {
   justify-content: flex-start;
    background-color:burlywood;
    width: 180px;
-   height: 800px;
-   max-height: auto;   
+   height: 710px;
+   max-height: 710px;   
 }
 
 .check3 {
@@ -268,8 +268,8 @@ input {
 }
 
 .seccaderno .title {
-    background: #f6efe1;
-  color: #2f2a24;
+    background: cadetblue;
+  color: wheat;
   font-size: 20px;
   text-align: center;
   border-bottom: 1px solid #2f2a24;
@@ -321,6 +321,7 @@ input {
   color: #4a3f31;
   font-size: 0.9rem;
   font-weight: 700;
+  padding: 10px;
 }
 .seccaderno .diario-assunto {
   min-width: 170px;
@@ -331,13 +332,13 @@ input {
   color: #2f2a24;
   font: inherit;
   cursor: pointer;
-  margin-right: 40px;
-  margin-top: 20px;
+  margin-right: 50px;
+  margin-top: 40px;
 }
 
 .seccaderno textarea.diario {
   grid-area: campo;
-  width: 85%;
+  width: 80%;
   margin-top: 0;
   min-width: 0;
   height: min(52vh, 540px);
@@ -393,13 +394,14 @@ input {
   margin: 0;
   color: #655747;
   font-size: 0.92rem;
+  margin-left: 60px;
 }
 
 .seccaderno .diario-lista-area {
   grid-area: lista;
-  width: 230px;
+  width: 200px;
   min-width: 0;
-  margin: 0;
+  margin-right: 0 ;
   padding: 12px;
   border: 1px solid #d8c9aa;
   border-radius: 14px;
@@ -411,6 +413,7 @@ input {
   display: grid;
   gap: 8px;
   margin-bottom: 10px;
+
 }
 
 .seccaderno .diario-lista-cabecalho h4 {
@@ -430,6 +433,7 @@ input {
   font-size: 0.85rem;
   cursor: pointer;
   
+  
 }
 
 .seccaderno .diario-lista {
@@ -438,6 +442,7 @@ input {
   max-height: min(52vh, 540px);
   overflow-y: auto;
   padding-right: 4px;
+
   
 }
 
@@ -453,6 +458,7 @@ input {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  
 }
 
 .seccaderno .diario-lista-item:hover,
@@ -469,6 +475,7 @@ input {
 
 .seccaderno .diario-lista-vazia {
   margin: 0;
+  
 }
 
 
@@ -535,6 +542,7 @@ input {
 
 .seccores .botao-cor {
   width: 100%;
+  height: 30px;
   
 
 }
@@ -547,7 +555,7 @@ input {
 .seccores .corfrase {
     text-align: center;
     font-family: ;
-    font-size: 20px;
+    font-size: 15px;
     color:#0d6672;
     margin-top: 25px;
  
@@ -555,7 +563,7 @@ input {
 .seccores .corfrase2 {
     text-align: center;
     font-family: ;
-    font-size: 20px;
+    font-size: 15px;
     color:#0d6672;
     margin-top: 15px;
    
@@ -599,7 +607,7 @@ footer {
     text-align: center;
     align-items: center;
     justify-content: center;
-   
+    font-size: 14px;
 }
 
 footer img {
@@ -608,7 +616,7 @@ footer img {
 }
 
 .frases-regulacao {
-    width: 120px;
+    width: 140px;
     height: 260px;
   margin: -56px auto;
   padding: 16px;
@@ -633,7 +641,7 @@ footer img {
 
 #btn-outra-frase {
   min-height: 38px;
-  margin-top: 12px;
+  margin-top: 30px;
   border: 1px solid rgba(19, 136, 150, 0.5);
   border-radius: 999px;
   padding: 0 14px;
@@ -812,6 +820,7 @@ padding-right: 70px;
 .avaliacao-ritmo .avaliacao-resumo {
   padding-top: 8px;
   border-top: 1px solid rgba(47, 42, 36, 0.22);
+ 
 }
 
 .avaliacao-ritmo .avaliacao-resumo-topo {
@@ -821,15 +830,19 @@ padding-right: 70px;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 12px;
+  width: 500px;
+ 
 }
 
 .avaliacao-ritmo .avaliacao-resumo-topo .avaliacao-pergunta {
   margin: 0;
+  
 }
 
 .avaliacao-ritmo .avaliacao-periodos {
   display: flex;
   gap: 8px;
+  margin-left: 50px;
 }
 
 .avaliacao-ritmo .avaliacao-grafico {
@@ -872,7 +885,13 @@ padding-right: 70px;
   color: #655747;
 }
 
-
+.avaliacao-resumo-topo .avaliacao-mes-rotulo {
+  margin-left: 100px;
+}
+.avaliacao-resumo-topo .avaliacao-mes {
+ gap: 10px;
+ margin-left: 10px;
+}
 
 
 
@@ -1477,5 +1496,12 @@ padding-right: 70px;
     height: 550px;
     margin-top: 1330px;
     
+}
+.seccores .corfrase {
+  margin-top: -15px;
+
+}
+#btn-outra-frase {
+  margin-top: 50px;
 }
 }
