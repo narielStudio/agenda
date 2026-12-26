@@ -1474,6 +1474,22 @@ padding-right: 70px;
         margin-bottom: 20px;
     }
 
+   
+    .avaliacao-mes-rotulo, .avaliacao-mes {
+      justify-content: center;
+      align-items: center;
+      
+    }
+    .avaliacao-resumo-topo .avaliacao-mes-rotulo {
+     margin-left: 100px;
+     margin-top: 8px;
+    }
+
+     .avaliacao-resumo-topo .avaliacao-mes {
+      width: 165px;
+    }
+
+
     footer {
         display: flex;
         align-items: center;
@@ -1517,4 +1533,5 @@ padding-right: 70px;
 
 #frase-regulacao {
   width: 110px;
+}
 }
