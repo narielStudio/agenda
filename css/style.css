@@ -172,6 +172,40 @@ main {
     background-color: #f8f8c0;
 }
 
+.calendario-topo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+}
+
+.titulo-semana {
+  text-align:justify;
+  
+}
+.seta-semana {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #138896;
+  border-radius: 50%;
+  background: #f7fafa;
+  color: #138896;
+  font-size: 17px;
+  line-height: 1;
+  
+}
+
+#voltar-hoje {
+   width: 58px;
+  height: 38px;
+  border: 2px solid #138896;
+  border-radius: 50%;
+  background: #f7fafa;
+  color: #138896;
+  font-size: 18px;
+  line-height: 1;
+}
 
 .col3 {
   display: flex;
@@ -1428,6 +1462,14 @@ padding-right: 70px;
         margin-top: 60px;
         height: 280px;
     }
+
+    .calendario-topo {
+      margin: 0 auto;
+      width: 90%;
+      font-size: 14px;
+      
+    }
+    
     .seccaderno {
         width: 100%;
         max-width: 100%;
