@@ -1,3 +1,8 @@
+
+Nariel
+16:33 (há 4 minutos)
+para mim
+
 /* Avaliação de ritmo
    Salva no navegador, por data. Fontes criadas pela pessoa entram na lista. */
 
@@ -9,6 +14,9 @@
   const CHAVE_FONTES = "agendaNeurodivergenteFontesRegulacao";
   const CHAVE_FONTES_EXCLUIDAS = "agendaNeurodivergenteFontesExcluidas";
   const CHAVE_FEEDBACK = "agendaNeurodivergenteFeedback";
+  const CHAVE_COMPROMISSOS = "agendaNeurodivergenteCompromissos";
+  const CHAVE_BASE_COMPROMISSOS = "agendaNeurodivergenteBaseCompromissos";
+  const CHAVE_GASTO_ADIADO = "agendaNeurodivergenteGastoAdiado";
 
   const fontesPadrao = [
     "Fone",
@@ -68,7 +76,7 @@
   const status = raiz.querySelector(".avaliacao-status");
   const graficos = raiz.querySelector(".avaliacao-graficos");
   const botoesPeriodo = raiz.querySelectorAll(".avaliacao-periodo");
-  const modalResumo = raiz.querySelector(".avaliacao-modal");
+  const modalResumo = raiz.querySelector(".avaliacao-modal:not(.avaliacao-modal-ferramentas)");
   const botaoAbrirResumo = raiz.querySelector(".avaliacao-abrir-resumo");
   const botaoFecharResumo = raiz.querySelector(".avaliacao-fechar-resumo");
   const campoMes = raiz.querySelector(".avaliacao-mes");
@@ -346,6 +354,135 @@
     return secao;
   }
 
+
+  function criarRelatorioEnergia(datas) {
+    const compromissos = lerJSON(CHAVE_COMPROMISSOS, []);
+    const lista = Array.isArray(compromissos) ? compromissos : [];
+    const hoje = hojeISO();
+    const baseSalva = Number(localStorage.getItem(CHAVE_BASE_COMPROMISSOS));
+    const base = Number.isFinite(baseSalva) && baseSalva > 0 ? baseSalva : 5;
+    const gastoAdiadoSalvo = Number(localStorage.getItem(CHAVE_GASTO_ADIADO));
+    const gastoAdiado = Number.isFinite(gastoAdiadoSalvo) && gastoAdiadoSalvo >= 0 ? gastoAdiadoSalvo : 2;
+    const capacidadeDia = base * 3;
+
+    const porDia = datas.map((data) => {
+      const doDia = lista.filter((item) => item.data === data);
+      const feitos = doDia.filter((item) => item.feito && data <= hoje);
+      const adiados = doDia.filter((item) => !item.feito && data < hoje);
+      const gastoFeitos = feitos.reduce((soma, item) => soma + (Number(item.energia) || 3), 0);
+      return {
+        data,
+        feitos,
+        adiados,
+        gasto: gastoFeitos + adiados.length * gastoAdiado
+      };
+    });
+
+    const feitos = porDia.flatMap((dia) => dia.feitos);
+    const adiados = porDia.flatMap((dia) => dia.adiados);
+    const gastoTotal = porDia.reduce((soma, dia) => soma + dia.gasto, 0);
+    const totais = [1, 2, 3, 4, 5].map((energia) =>
+      feitos.filter((item) => (Number(item.energia) || 3) === energia).length
+    );
+
+    const secao = document.createElement("section");
+    secao.className = "avaliacao-energia";
+
+    const titulo = document.createElement("h5");
+    const rotuloMes = periodoAtual === "mes" && campoMes.value
+      ? new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
+          new Date(`${campoMes.value}-02T12:00:00`)
+        )
+      : "da semana";
+    titulo.textContent = periodoAtual === "mes"
+      ? `Energia total do mês · ${rotuloMes}`
+      : "Energia total da semana";
+    secao.appendChild(titulo);
+
+    const baseArea = document.createElement("div");
+    baseArea.className = "avaliacao-energia-base";
+    baseArea.innerHTML = `
+      <label>
+        Sua base de compromissos:
+        <input class="avaliacao-base-compromissos" type="number" min="1" max="12" step="1" value="${base}">
+        por dia
+      </label>
+      <p>média calculada em cima da sua rotina</p>
+      <p>
+        <label>
+          Compromissos adiados gasto de energia:
+          <input class="avaliacao-gasto-adiado" type="number" min="0" max="5" step="0.5" value="${gastoAdiado}">
+        </label>
+      </p>
+    `;
+    secao.appendChild(baseArea);
+
+    const campoBase = baseArea.querySelector(".avaliacao-base-compromissos");
+    const campoGastoAdiado = baseArea.querySelector(".avaliacao-gasto-adiado");
+    campoGastoAdiado.addEventListener("change", () => {
+      const novoGasto = Math.min(5, Math.max(0, Number(campoGastoAdiado.value) || 0));
+      localStorage.setItem(CHAVE_GASTO_ADIADO, String(novoGasto));
+      desenharResumo();
+    });
+
+    campoBase.addEventListener("change", () => {
+      const novaBase = Math.min(12, Math.max(1, Number(campoBase.value) || 5));
+      localStorage.setItem(CHAVE_BASE_COMPROMISSOS, String(novaBase));
+      desenharResumo();
+    });
+
+    const linhas = [
+      `Gasto total de energia: ${gastoTotal}`,
+      ...totais.map((total, indice) => `Total de ${indice + 1}: ${total}`),
+      `Compromissos adiados: ${adiados.length}`
+    ];
+    const listaTotais = document.createElement("ul");
+    listaTotais.className = "avaliacao-energia-totais";
+    linhas.forEach((linha) => {
+      const item = document.createElement("li");
+      item.textContent = linha;
+      listaTotais.appendChild(item);
+    });
+    secao.appendChild(listaTotais);
+
+    const largura = 640;
+    const altura = 260;
+    const margem = { topo: 18, direita: 18, baixo: 34, esquerda: 86 };
+    const larguraGrafico = largura - margem.esquerda - margem.direita;
+    const alturaGrafico = altura - margem.topo - margem.baixo;
+    const maiorGasto = Math.max(...porDia.map((dia) => dia.gasto), 0);
+    const teto = Math.max(capacidadeDia * 1.4, maiorGasto * 1.15, 10);
+    const y = (valor) => margem.topo + alturaGrafico - (valor / teto) * alturaGrafico;
+    const x = (indice) => margem.esquerda + (porDia.length === 1 ? larguraGrafico / 2 : (indice / (porDia.length - 1)) * larguraGrafico);
+    const limiteVivendo = capacidadeDia * 0.7;
+    const limiteAtencao = capacidadeDia;
+
+    const pontos = porDia.map((dia, indice) => `${x(indice)},${y(dia.gasto)}`).join(" ");
+    const rotulosDias = porDia.map((dia, indice) => {
+      const numeroDia = Number(dia.data.slice(-2));
+      const mostrar = periodoAtual === "semana" || numeroDia === 1 || numeroDia % 5 === 0 || indice === porDia.length - 1;
+      return mostrar ? `<text x="${x(indice)}" y="${altura - 10}" text-anchor="middle">${numeroDia}</text>` : "";
+    }).join("");
+
+    const grafico = document.createElement("div");
+    grafico.className = "avaliacao-energia-grafico";
+    grafico.innerHTML = `
+      <svg viewBox="0 0 ${largura} ${altura}" role="img" aria-label="Gráfico de energia por dia, com faixas vivendo, atenção e sobrecarga">
+        <rect x="${margem.esquerda}" y="${y(teto)}" width="${larguraGrafico}" height="${y(limiteAtencao) - y(teto)}" class="faixa-sobrecarga"></rect>
+        <rect x="${margem.esquerda}" y="${y(limiteAtencao)}" width="${larguraGrafico}" height="${y(limiteVivendo) - y(limiteAtencao)}" class="faixa-atencao"></rect>
+        <rect x="${margem.esquerda}" y="${y(limiteVivendo)}" width="${larguraGrafico}" height="${y(0) - y(limiteVivendo)}" class="faixa-vivendo"></rect>
+        <text x="8" y="${(y(teto) + y(limiteAtencao)) / 2}">Sobrecarga</text>
+        <text x="8" y="${(y(limiteAtencao) + y(limiteVivendo)) / 2}">Atenção</text>
+        <text x="8" y="${(y(limiteVivendo) + y(0)) / 2}">Vivendo</text>
+        <polyline points="${pontos}" fill="none" class="linha-energia"></polyline>
+        ${porDia.map((dia, indice) => `<circle cx="${x(indice)}" cy="${y(dia.gasto)}" r="3.5" class="ponto-energia"><title>Dia ${Number(dia.data.slice(-2))}: ${dia.gasto} de energia</title></circle>`).join("")}
+        ${rotulosDias}
+      </svg>
+    `;
+    secao.appendChild(grafico);
+    return secao;
+  }
+
   function desenharResumo() {
     const dados = registros();
     const lista = datasDoPeriodo()
@@ -359,6 +496,7 @@
       aviso.className = "avaliacao-sem-registro";
       aviso.textContent = "Ainda não há avaliação registrada neste período.";
       graficos.appendChild(aviso);
+      graficos.appendChild(criarRelatorioEnergia(datasDoPeriodo()));
       return;
     }
 
@@ -396,6 +534,8 @@
         criarGrafico("Fontes de regulação", fontesUsadas, lista.length)
       );
     }
+
+    graficos.appendChild(criarRelatorioEnergia(datasDoPeriodo()));
   }
 
   raiz.querySelectorAll("[data-grupo]").forEach((grupo) => {
