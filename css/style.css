@@ -1523,12 +1523,14 @@ padding-right: 70px;
       
     }
     .avaliacao-resumo-topo .avaliacao-mes-rotulo {
-     margin-left: 100px;
+     margin-left: 130px;
      margin-top: 8px;
     }
 
      .avaliacao-resumo-topo .avaliacao-mes {
       width: 165px;
+      font-size: 14px;
+    
     }
 
 
