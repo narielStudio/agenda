@@ -1,8 +1,3 @@
-
-Nariel
-16:33 (há 4 minutos)
-para mim
-
 /* Avaliação de ritmo
    Salva no navegador, por data. Fontes criadas pela pessoa entram na lista. */
 
