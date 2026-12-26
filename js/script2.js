@@ -119,6 +119,11 @@ function criarFormularioDoPainel() {
       <input id="campo-titulo" type="text" placeholder="Ex.: consulta, estudo, descanso" required>
     </label>
 
+    <label>
+      Detalhes
+      <textarea id="campo-detalhes" rows="3" placeholder="Anotações completamentares"></textarea>
+    </label>
+
     <div class="form-compromisso-linha">
       <label>
         Início
@@ -166,6 +171,7 @@ function criarFormularioDoPainel() {
 
 function preencherFormulario(item) {
   document.querySelector("#campo-titulo").value = item?.titulo || "";
+  document.querySelector("#campo-detalhes").value = item?.detalhes || "";
   document.querySelector("#campo-inicio").value = item?.inicio || "09:00";
   document.querySelector("#campo-fim").value = item?.fim || "10:00";
   document.querySelector("#campo-categoria").value = item?.categoria || "importante";
@@ -230,6 +236,7 @@ function salvarFormulario(evento) {
     inicio: document.querySelector("#campo-inicio").value || "09:00",
     fim: document.querySelector("#campo-fim").value || "",
     titulo,
+    detalhes: document.querySelector("#campo-detalhes").value.trim(),
     categoria: document.querySelector("#campo-categoria").value,
     energia: Number(document.querySelector("#campo-energia").value || 3),
     feito: document.querySelector("#campo-feito").checked
@@ -276,9 +283,21 @@ function criarCard(item) {
   categoria.className = "compromisso-categoria";
   categoria.textContent = `${nomesCategorias[item.categoria]} · energia ${item.energia || 3}`;
 
-  card.append(horario, titulo, categoria);
+
+  card.append(horario, titulo);
+  
+  if (item.detalhes) {
+    const detalhes = document.createElement("span");
+    detalhes.className = "compromisso-detalhes";
+    detalhes.textContent = item.detalhes;
+    card.appendChild(detalhes);
+  }
+
+  card.appendChild(categoria);
   card.addEventListener("click", () => abrirPainelDoDia(item.data, item));
   return card;
+
+  
 }
 
 function criarEspacoVazio(data, numero) {
@@ -347,6 +366,17 @@ document.querySelector("#semana-seguinte").addEventListener("click", () => {
 document.querySelector("#voltar-hoje").addEventListener("click", () => {
   inicioSemana = segundaDaSemana(new Date());
   desenharSemana();
+
+  if (window.innerWidth <= 768) {
+    const colunaHoje = document.querySelector(".dia-hoje");
+    if (colunaHoje) {
+      colunaHoje.scrollIntoView({
+        behavior: "smooth", 
+        block: "nearest",
+        inline: "center"
+      });
+    }
+  }
 });
 
 criarFormularioDoPainel();

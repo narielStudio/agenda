@@ -7,6 +7,7 @@
 
   const CHAVE_REGISTROS = "agendaNeurodivergenteAvaliacoes";
   const CHAVE_FONTES = "agendaNeurodivergenteFontesRegulacao";
+  const CHAVE_FONTES_EXCLUIDAS = "agendaNeurodivergenteFontesExcluidas";
   const CHAVE_FEEDBACK = "agendaNeurodivergenteFeedback";
 
   const fontesPadrao = [
@@ -57,6 +58,13 @@
   const caixaFontes = raiz.querySelector(".avaliacao-fontes");
   const campoNovaFonte = raiz.querySelector("#avaliacao-nova-fonte");
   const botaoAdicionarFonte = raiz.querySelector(".avaliacao-adicionar-fonte");
+  const modalFerramentas = raiz.querySelector(".avaliacao-modal-ferramentas");
+  const botaoAbrirFerramentas = raiz.querySelector(".avaliacao-abrir-ferramentas");
+  const botaoFecharFerramentas = raiz.querySelector(".avaliacao-fechar-ferramentas");
+  const botaoConcluirFerramentas = raiz.querySelector(".avaliacao-concluir-ferramentas");
+  const fontesHoje = raiz.querySelector(".avaliacao-fontes-hoje");
+  const campoExcluirFonte = raiz.querySelector("#avaliacao-excluir-fonte");
+  const botaoExcluirFonte = raiz.querySelector(".avaliacao-excluir-fonte");
   const status = raiz.querySelector(".avaliacao-status");
   const graficos = raiz.querySelector(".avaliacao-graficos");
   const botoesPeriodo = raiz.querySelectorAll(".avaliacao-periodo");
@@ -107,11 +115,17 @@
     return Array.isArray(fontes) ? fontes.filter(Boolean) : [];
   }
 
+  function fontesExcluidas() {
+    const fontes = lerJSON(CHAVE_FONTES_EXCLUIDAS, []);
+    return Array.isArray(fontes) ? fontes.filter(Boolean) : [];
+  }
+
   function todasAsFontes() {
+    const excluidas = new Set(fontesExcluidas().map(normalizar));
     const vistas = new Set();
     return [...fontesPadrao, ...fontesPersonalizadas()].filter((fonte) => {
       const chave = normalizar(fonte);
-      if (vistas.has(chave)) return false;
+      if (excluidas.has(chave) || vistas.has(chave)) return false;
       vistas.add(chave);
       return true;
     });
@@ -158,6 +172,12 @@
       );
       botao.setAttribute("aria-pressed", String(selecionado));
     });
+
+    if (fontesHoje) {
+      fontesHoje.textContent = registro.fontes.length
+        ? `Marcadas hoje: ${registro.fontes.join(", ")}`
+        : "Nenhuma ferramenta marcada hoje.";
+    }
   }
 
   function desenharFontes() {
@@ -188,6 +208,22 @@
       caixaFontes.appendChild(botao);
     });
 
+    if (campoExcluirFonte) {
+      const selecionada = campoExcluirFonte.value;
+      campoExcluirFonte.innerHTML = "";
+      todasAsFontes().forEach((fonte) => {
+        const opcao = document.createElement("option");
+        opcao.value = fonte;
+        opcao.textContent = fonte;
+        campoExcluirFonte.appendChild(opcao);
+      });
+      if ([...campoExcluirFonte.options].some((opcao) => opcao.value === selecionada)) {
+        campoExcluirFonte.value = selecionada;
+      }
+      campoExcluirFonte.disabled = campoExcluirFonte.options.length === 0;
+      if (botaoExcluirFonte) botaoExcluirFonte.disabled = campoExcluirFonte.disabled;
+    }
+
     marcarBotoes();
   }
 
@@ -204,7 +240,15 @@
     );
     const fonteFinal = existente || nome;
 
-    if (!existente) {
+    const excluidas = fontesExcluidas();
+    if (excluidas.some((fonte) => normalizar(fonte) === normalizar(nome))) {
+      salvarJSON(
+        CHAVE_FONTES_EXCLUIDAS,
+        excluidas.filter((fonte) => normalizar(fonte) !== normalizar(nome))
+      );
+    }
+
+    if (!existente && !fontesPadrao.some((fonte) => normalizar(fonte) === normalizar(nome))) {
       salvarJSON(CHAVE_FONTES, [...fontesPersonalizadas(), nome]);
     }
 
@@ -333,7 +377,10 @@
     });
 
     const contagensFontes = {};
-    todasAsFontes().forEach((fonte) => {
+    const fontesDoHistorico = [...new Set(
+      lista.flatMap((registro) => Array.isArray(registro.fontes) ? registro.fontes : [])
+    )];
+    fontesDoHistorico.forEach((fonte) => {
       contagensFontes[fonte] = lista.filter((registro) =>
         Array.isArray(registro.fontes) &&
         registro.fontes.some((item) => normalizar(item) === normalizar(fonte))
@@ -365,6 +412,48 @@
     });
   });
 
+  function excluirFonte() {
+    const fonte = campoExcluirFonte?.value;
+    if (!fonte) return;
+
+    if (!confirm(`Excluir "${fonte}" da sua lista?
+
+Os dias já registrados continuam guardados.`)) {
+      return;
+    }
+
+    salvarJSON(
+      CHAVE_FONTES,
+      fontesPersonalizadas().filter((item) => normalizar(item) !== normalizar(fonte))
+    );
+    salvarJSON(CHAVE_FONTES_EXCLUIDAS, [
+      ...fontesExcluidas().filter((item) => normalizar(item) !== normalizar(fonte)),
+      fonte
+    ]);
+
+    desenharFontes();
+    desenharResumo();
+    status.textContent = `${fonte} saiu da sua lista. O histórico foi preservado.`;
+  }
+
+  function abrirFerramentas() {
+    desenharFontes();
+    modalFerramentas.hidden = false;
+    botaoFecharFerramentas.focus();
+  }
+
+  function fecharFerramentas() {
+    modalFerramentas.hidden = true;
+    botaoAbrirFerramentas.focus();
+  }
+
+  botaoAbrirFerramentas.addEventListener("click", abrirFerramentas);
+  botaoFecharFerramentas.addEventListener("click", fecharFerramentas);
+  botaoConcluirFerramentas.addEventListener("click", fecharFerramentas);
+  modalFerramentas.addEventListener("click", (evento) => {
+    if (evento.target === modalFerramentas) fecharFerramentas();
+  });
+  botaoExcluirFonte.addEventListener("click", excluirFonte);
   botaoAdicionarFonte.addEventListener("click", adicionarFonte);
   campoNovaFonte.addEventListener("keydown", (evento) => {
     if (evento.key === "Enter") {
@@ -467,7 +556,8 @@ Sugestão: ${item.sugestao || "sem sugestão"}`;
     if (evento.target === modalResumo) fecharResumo();
   });
   document.addEventListener("keydown", (evento) => {
-    if (evento.key === "Escape" && !modalResumo.hidden) fecharResumo();
+    if (evento.key === "Escape" && !modalFerramentas.hidden) fecharFerramentas();
+    else if (evento.key === "Escape" && !modalResumo.hidden) fecharResumo();
   });
 
   campoMes.value = hojeISO().slice(0, 7);

@@ -70,7 +70,7 @@
   const botaoExportar = document.createElement("button");
   botaoExportar.type = "button";
   botaoExportar.className = "diario-exportar";
-  botaoExportar.textContent = "Exportar .txt";
+  botaoExportar.textContent = "Exportar documento";
 
   const lista = document.createElement("div");
   lista.className = "diario-lista";
@@ -297,31 +297,84 @@
     campo.focus();
   }
 
-  function baixarTxt() {
-    if (campo.value.trim()) salvarAtual(false);
+  function escaparHtml(texto) {
+  return texto
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
 
-    const textos = carregarTextos().sort(
-      (a, b) => new Date(a.criadoEm) - new Date(b.criadoEm)
-    );
+function nomeArquivo(texto) {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60) || "texto";
+}
 
-    const conteudo = textos.length
-      ? textos
-          .map(
-            (item) =>
-              `${formatarData(item.criadoEm)}\nAssunto: ${item.assunto}\n\n${item.texto}`
-          )
-          .join("\n\n---\n\n")
-      : "Diário ainda vazio.";
+function baixarTxt() {
+  if (campo.value.trim()) salvarAtual(false);
 
-    const arquivo = new Blob([conteudo], {
-      type: "text/plain;charset=utf-8"
-    });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(arquivo);
-    link.download = "diario-agenda.txt";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  const item = carregarTextos().find((texto) => texto.id === textoAtualId);
+
+  if (!item) {
+    status.textContent = "Abra um texto salvo para exportar só ele.";
+    return;
   }
+
+  const titulo = trecho(item.texto);
+  const data = new Date(item.criadoEm);
+  const dataTexto = new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).format(data);
+  const horaTexto = new Intl.DateTimeFormat("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(data);
+
+  const paragrafos = item.texto
+    .split(/\n{2,}/)
+    .map((paragrafo) => `<p>${escaparHtml(paragrafo).replaceAll("\n", "<br>")}</p>`)
+    .join("\n");
+
+  const conteudo = `
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8">
+      <title>${escaparHtml(titulo)}</title>
+      <style>
+        @page { size: A4; margin: 2.5cm; }
+        body { font-family: Georgia, serif; font-size: 12pt; line-height: 1.6; color: #263238; }
+        h1 { font-size: 20pt; line-height: 1.25; margin-bottom: 8px; }
+        .meta { font-family: Arial, sans-serif; font-size: 10pt; color: #607d8b; margin-bottom: 28px; }
+        p { margin: 0 0 14px; text-align: justify; }
+      </style>
+    </head>
+    <body>
+      <h1>${escaparHtml(titulo)}</h1>
+      <div class="meta">${dataTexto} às ${horaTexto} · Assunto: ${escaparHtml(item.assunto)}</div>
+      ${paragrafos}
+    </body>
+    </html>
+  `;
+
+  const arquivo = new Blob(["\ufeff", conteudo], {
+    type: "application/msword;charset=utf-8"
+  });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(arquivo);
+  link.download = `${nomeArquivo(titulo)}.doc`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+
+  status.textContent = "Documento exportado com este texto inteiro.";
+}
 
   const botoes = [...secao.querySelectorAll("button")];
   let botaoSalvar = botoes.find((botao) => /salvar/i.test(botao.textContent));
@@ -348,6 +401,12 @@
   botaoAtualizar.textContent = "Atualizar";
   botaoAtualizar.title = "Guarda o texto atual e limpa o espaço para outro";
 
+  const botaoExcluir = document.createElement("button");
+  botaoExcluir.type = "button";
+  botaoExcluir.textContent = "Excluir";
+  botaoExcluir.title = "Apagar";
+  botaoAtualizar.insertAdjacentElement("afterend", botaoExcluir);
+
   botaoSalvar.addEventListener("click", (evento) => {
     evento.preventDefault();
     salvarAtual(true);
@@ -357,6 +416,37 @@
     evento.preventDefault();
     comecarOutroTexto();
   });
+
+  function excluirTextoAtual() {
+    if (!textoAtualId) {
+      status.textContent = "Abra um texto salvo para poder excluir.";
+      return; 
+    }
+    const item = carregarTextos().find((texto) => texto.id === textoAtualId);
+    const nome = item ? trecho(item.texto) : "esse texto";
+
+    if (!confirm(`Excluir "${nome}"?\n\nEle sai da lista e nao volta`)) {
+      return;
+     }
+     clearTimeout(temporizador);
+
+     const textos = carregarTextos().filter(
+      (texto) => texto.id !== textoAtualId
+     );
+     guardarTextos(textos);
+
+     textoAtualId = null;
+     criadoEmAtual = new Date().toISOString();
+     seletorAssunto.value = "Livre";
+     campo.value = "";
+
+     mostrarData();
+     desenharLista();
+     status.textContent = "Texto excluído e retirado da lista.";
+     campo.focus();
+  }
+
+  botaoExcluir.addEventListener("click", excluirTextoAtual);
 
   botaoExportar.addEventListener("click", baixarTxt);
   campo.addEventListener("input", agendarSalvamento);

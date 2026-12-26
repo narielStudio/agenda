@@ -221,16 +221,37 @@
   </div>
 
   <div class="avaliacao-grupo">
-    <p class="avaliacao-pergunta">O que te ajudou a regular hoje?</p>
+  <p class="avaliacao-pergunta">O que te ajudou a regular hoje?</p>
+  <button type="button" class="avaliacao-abrir-ferramentas">Ferramentas de regulação</button>
+  <p class="avaliacao-fontes-hoje" aria-live="polite"></p>
+</div>
+
+<div class="avaliacao-modal avaliacao-modal-ferramentas" hidden>
+  <div class="avaliacao-resumo avaliacao-ferramentas" role="dialog" aria-modal="true" aria-labelledby="avaliacao-ferramentas-titulo">
+    <button type="button" class="avaliacao-fechar-ferramentas" aria-label="Fechar ferramentas de regulação">×</button>
+    <p class="avaliacao-pergunta" id="avaliacao-ferramentas-titulo">Ferramentas de regulação</p>
+    <p class="avaliacao-ferramentas-ajuda">Marque com calma tudo o que te ajudou hoje. Você pode escolher mais de uma.</p>
+
     <div class="avaliacao-opcoes avaliacao-fontes"></div>
 
-    <div class="avaliacao-outra-fonte">
+     <div class="avaliacao-outra-fonte">
       <label for="avaliacao-nova-fonte">Outra fonte</label>
       <input id="avaliacao-nova-fonte" type="text" maxlength="40" placeholder="Escreva a sua fonte">
       <button type="button" class="avaliacao-adicionar-fonte">Adicionar</button>
     </div>
-  </div>
 
+    <div class="avaliacao-excluir-fonte-area">
+      <label for="avaliacao-excluir-fonte">Excluir da minha lista</label>
+      <select id="avaliacao-excluir-fonte"></select>
+      <button type="button" class="avaliacao-excluir-fonte">Excluir</button>
+    </div>
+
+    <p class="avaliacao-ferramentas-aviso">Excluir tira a ferramenta das opções futuras, mas não apaga os dias já registrados.</p>
+    <button type="button" class="avaliacao-concluir-ferramentas">Concluir</button>
+  </div>
+</div>
+
+    
   <p class="avaliacao-status" aria-live="polite"></p>
 
   <button type="button" class="avaliacao-abrir-resumo">Ver resumo</button>
